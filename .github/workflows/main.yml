@@ -27,7 +27,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export PATH="$PWD/clang/bin:$PATH"
-          mkdir -p out/scripts/reviver
+          mkdir -p scripts/reviver
           printf '#!/bin/bash\nexit 0\n' > scripts/reviver/patch-kpm.sh
           chmod +x scripts/reviver/patch-kpm.sh
           make O=out ARCH=arm64 vendor/mt6768_defconfig vendor/lancelot.config
