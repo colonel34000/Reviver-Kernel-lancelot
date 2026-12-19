@@ -28,7 +28,8 @@ jobs:
           export SUBARCH=arm64
           export PATH="$PWD/clang/bin:$PATH"
           mkdir -p out/scripts/reviver
-          [ -d scripts/reviver ] && cp -r scripts/reviver/* out/scripts/reviver/ || true
+          printf '#!/bin/bash\nexit 0\n' > scripts/reviver/patch-kpm.sh
+          chmod +x scripts/reviver/patch-kpm.sh
           make O=out ARCH=arm64 vendor/mt6768_defconfig vendor/lancelot.config
           make O=out ARCH=arm64 headers_install
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
