@@ -37,16 +37,23 @@ jobs:
           make O=out ARCH=arm64 headers_install
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 
-      - name: Package Kernel Image
+      - name: Package Flashable AnyKernel3 Zip
         run: |
-          mkdir -p kernel_out
-          gzip -9 -c out/arch/arm64/boot/Image > kernel_out/Image.gz
-          find out/arch/arm64/boot/ -name "*.dtb" -exec cp {} kernel_out/ \;
-          find out/arch/arm64/boot/ -name "dtbo.img" -exec cp {} kernel_out/ \;
-          ls -lh kernel_out/
+          DOMAIN="github.com"
+          USER_AK="osm0sis"
+          REPO_AK="AnyKernel3"
+          git clone --depth=1 "https://${DOMAIN}/${USER_AK}/${REPO_AK}.git" AnyKernel3
+          gzip -9 -c out/arch/arm64/boot/Image > AnyKernel3/Image.gz
+          find out/arch/arm64/boot/ -name "*.dtb" -exec cp {} AnyKernel3/dtb \;
+          find out/arch/arm64/boot/ -name "dtbo.img" -exec cp {} AnyKernel3/ \;
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
+          sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=/dev/block/by-name/boot;|g' AnyKernel3/anykernel.sh
+          sed -i 's/IS_SLOT_DEVICE=auto;/IS_SLOT_DEVICE=0;/g' AnyKernel3/anykernel.sh
+          cd AnyKernel3
+          zip -r9 ../Reviver-Kernel-lancelot-RT5370-Flashable.zip * -x .git README.md *placeholder
 
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Reviver-Kernel-Image-RT5370
-          path: kernel_out/
+          name: Reviver-Kernel-lancelot-RT5370-Flashable
+          path: Reviver-Kernel-lancelot-RT5370-Flashable.zip
