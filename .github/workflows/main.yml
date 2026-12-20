@@ -38,9 +38,12 @@ jobs:
       - name: Package Kernel Image
         run: |
           mkdir -p kernel_out
-          cp out/arch/arm64/boot/Image.gz kernel_out/
-          cp out/arch/arm64/boot/dts/mediatek/*.dtb kernel_out/ || true
-
+          ls -lh out/arch/arm64/boot/
+          if [ -f out/arch/arm64/boot/Image.gz ]; then
+            cp out/arch/arm64/boot/Image.gz kernel_out/
+          elif [ -f out/arch/arm64/boot/Image ]; then
+            gzip -9 -c out/arch/arm64/boot/Image > kernel_out/Image.gz
+          fi
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
