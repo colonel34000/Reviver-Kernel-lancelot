@@ -35,16 +35,14 @@ jobs:
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 
 
-      - name: Package AnyKernel3
+      - name: Package Kernel Image
         run: |
-          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
-          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ || cp out/arch/arm64/boot/Image.gz AnyKernel3/
-          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
-          cd AnyKernel3
-          zip -r9 ../Reviver-Kernel-lancelot-RT5370.zip * -x .git README.md *placeholder
+          mkdir -p kernel_out
+          cp out/arch/arm64/boot/Image.gz kernel_out/
+          cp out/arch/arm64/boot/dts/mediatek/*.dtb kernel_out/ || true
 
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Reviver-Kernel-lancelot-RT5370
-          path: Reviver-Kernel-lancelot-RT5370.zip
+          name: Reviver-Kernel-Image-RT5370
+          path: kernel_out/
